@@ -1,0 +1,22 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Netlogix\Nxmessengerfailedtransports\:
+    resource: '../Classes/*'
+
+  Netlogix\Nxmessengerfailedtransports\Messenger\EventListener\SendFailedMessageToFailureTransportListener:
+    arguments:
+      $failureSenders: !tagged_locator { tag: 'messenger.failure_sender', index_by: 'identifier' }
+
+  Netlogix\Nxmessengerfailedtransports\Messenger\EventListener\SendFailedMessageForRetryListener:
+    arguments:
+      $sendersLocator: !tagged_locator { tag: 'messenger.sender', index_by: 'identifier' }
+      $retryStrategyLocator: !tagged_locator { tag: 'messenger.retry_strategy', index_by: 'identifier' }
+
+  Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware:
+    tags:
+      - name: 'messenger.middleware'
+        before: 'Symfony\Component\Messenger\Middleware\SendMessageMiddleware'
